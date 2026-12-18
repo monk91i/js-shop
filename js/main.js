@@ -67,16 +67,18 @@ async function showPage() {
       }
     } else if (hash === '#favorites') {
       backPage = '#favorites';
-      const products = await Promise.all(favorites.map(async id => {
+      const products = [];
+      for (const id of favorites) {
         try {
-          return createdProducts.find(product => product.id === id) || await getProduct(id);
+          const created = createdProducts.find(product => product.id === id);
+          const product = created || await getProduct(id);
+          products.push(product);
         } catch (error) {
-          if (error.status === 404) return null;
-          throw error;
+          if (error.status !== 404) throw error;
         }
-      }));
+      }
       if (requestId !== currentRequest) return;
-      favoriteProducts = prepareProducts(products.filter(Boolean));
+      favoriteProducts = prepareProducts(products);
       favorites = favorites.filter(id => favoriteProducts.some(product => product.id === id));
       saveFavoriteIds(favorites);
       updateFavorites();
@@ -179,7 +181,11 @@ async function submitProduct(form) {
     location.hash = '#login';
     return;
   }
-  const values = Object.fromEntries(new FormData(form));
+  const values = {
+    title: form.elements.title.value,
+    price: form.elements.price.value,
+    description: form.elements.description.value
+  };
   const errors = validateProduct(values);
   ['title', 'price', 'description'].forEach(field => {
     form.querySelector('#' + field + '-error').textContent = errors[field] || '';
@@ -193,7 +199,13 @@ async function submitProduct(form) {
   try {
     const product = { title: values.title.trim(), price: Number(values.price), description: values.description.trim() };
     const result = await addProduct(product, getToken());
-    createdProducts.unshift(prepareProduct({ ...result, ...product, id: result.id + createdProducts.length }));
+    const newProduct = prepareProduct({
+      id: result.id + createdProducts.length,
+      title: product.title,
+      price: product.price,
+      description: product.description
+    });
+    createdProducts.unshift(newProduct);
     query = '';
     category = '';
     location.hash = '#catalog';

@@ -1,7 +1,10 @@
 export function getFavoriteIds() {
   try {
     const ids = JSON.parse(localStorage.getItem('shop-favorites') || '[]');
-    return Array.isArray(ids) ? [...new Set(ids.filter(id => Number.isInteger(id) && id > 0))] : [];
+    if (!Array.isArray(ids)) return [];
+    return ids.filter((id, index) => {
+      return Number.isInteger(id) && id > 0 && ids.indexOf(id) === index;
+    });
   } catch {
     return [];
   }
