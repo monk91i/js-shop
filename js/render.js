@@ -19,15 +19,22 @@ export function message(text, error = false) {
   return `<p class="message ${error ? 'error' : ''}" role="status">${escapeHtml(text)}</p>`;
 }
 
-export function productList(products) {
-  if (!products.length) return '<p>Показано товаров: 0</p>' + message('Ничего не найдено.');
+function favoriteButton(id, favorites) {
+  const selected = favorites.includes(id);
+  return `<button type="button" data-action="favorite" data-id="${id}" class="favorite ${selected ? 'active' : ''}" aria-pressed="${selected}">${selected ? 'Удалить из избранного' : 'В избранное'}</button>`;
+}
+
+export function productList(products, favorites = [], emptyText = 'Ничего не найдено.') {
+  if (!products.length) return '<p>Показано товаров: 0</p>' + message(emptyText);
   return `<p>Показано товаров: ${products.length}</p>
     <div class="grid">${products.map(product => `<article class="card" data-id="${product.id}" tabindex="0">
       ${photo(product)}
       <h3>${escapeHtml(product.title)}</h3>
       <p class="price">${price(product.price)}</p>
       <p>Рейтинг: ${product.rating === null ? 'Нет оценки' : product.rating.toFixed(1)}</p>
-      <a href="#product/${product.id}">Подробнее</a>
+      <div class="card-actions"><a href="#product/${product.id}">Подробнее</a>
+        ${favoriteButton(product.id, favorites)}
+      </div>
     </article>`).join('')}</div>`;
 }
 
@@ -44,7 +51,7 @@ export function filters(categories, query, category) {
   </div>`;
 }
 
-export function productDetails(product, back = '#catalog') {
+export function productDetails(product, back = '#catalog', favorites = []) {
   return `<a href="${back}">← К списку</a><section class="detail">
     ${photo(product)}
     <h2>${escapeHtml(product.title)}</h2>
@@ -54,5 +61,6 @@ export function productDetails(product, back = '#catalog') {
     <p>Бренд: ${escapeHtml(product.brand)}</p>
     <p>Категория: ${escapeHtml(product.category)}</p>
     <p>Остаток: ${product.stock === null ? 'Не указан' : product.stock}</p>
+    ${favoriteButton(product.id, favorites)}
   </section>`;
 }

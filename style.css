@@ -24,6 +24,9 @@ main { padding-top: 24px; padding-bottom: 32px; }
 .detail .photo { height: 260px; }
 .message { padding: 16px; background: #fff; border: 1px solid #ddd; border-radius: 5px; }
 .error { color: #a51b1b; }
+.card-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.favorite { font-size: 14px; }
+.favorite.active { background: #fff0bb; }
 .filters { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
 label { display: block; }
 input, select, textarea { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #aab4c0; border-radius: 5px; background: #fff; }
