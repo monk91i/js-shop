@@ -20,7 +20,8 @@ export function message(text, error = false) {
 }
 
 export function productList(products) {
-  return `<h2>Каталог</h2><p>Показано товаров: ${products.length}</p>
+  if (!products.length) return '<p>Показано товаров: 0</p>' + message('Ничего не найдено.');
+  return `<p>Показано товаров: ${products.length}</p>
     <div class="grid">${products.map(product => `<article class="card" data-id="${product.id}" tabindex="0">
       ${photo(product)}
       <h3>${escapeHtml(product.title)}</h3>
@@ -28,6 +29,19 @@ export function productList(products) {
       <p>Рейтинг: ${product.rating === null ? 'Нет оценки' : product.rating.toFixed(1)}</p>
       <a href="#product/${product.id}">Подробнее</a>
     </article>`).join('')}</div>`;
+}
+
+export function filters(categories, query, category) {
+  return `<div class="filters">
+    <label>Поиск по названию
+      <input id="search" type="search" placeholder="Название товара" value="${escapeHtml(query)}">
+    </label>
+    <label>Категория
+      <select id="category"><option value="">Все категории</option>
+        ${categories.map(item => `<option value="${escapeHtml(item.slug)}" ${item.slug === category ? 'selected' : ''}>${escapeHtml(item.name)}</option>`).join('')}
+      </select>
+    </label>
+  </div>`;
 }
 
 export function productDetails(product, back = '#catalog') {

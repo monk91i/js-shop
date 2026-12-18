@@ -19,3 +19,11 @@ export function prepareProduct(product) {
 export function prepareProducts(products) {
   return products.map(prepareProduct);
 }
+
+export function filterProducts(products, query, category) {
+  return products.filter(product => {
+    const matchesTitle = product.title.toLowerCase().includes(query.trim().toLowerCase());
+    const matchesCategory = !category || product.category === category;
+    return matchesTitle && matchesCategory;
+  });
+}

@@ -18,3 +18,17 @@ export async function getProducts() {
 export function getProduct(id) {
   return request('/products/' + encodeURIComponent(id));
 }
+
+export async function searchProducts(query) {
+  const data = await request('/products/search?q=' + encodeURIComponent(query) + '&limit=30');
+  return data.products;
+}
+
+export function getCategories() {
+  return request('/products/categories');
+}
+
+export async function getCategoryProducts(category) {
+  const data = await request('/products/category/' + encodeURIComponent(category) + '?limit=30');
+  return data.products;
+}

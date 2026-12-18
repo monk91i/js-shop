@@ -1,11 +1,35 @@
-import { getProducts, getProduct } from './api.js';
-import { prepareProduct, prepareProducts } from './data.js';
-import { message, productList, productDetails } from './render.js';
+import { getProducts, getProduct, getCategories, searchProducts, getCategoryProducts } from './api.js';
+import { prepareProduct, prepareProducts, filterProducts } from './data.js';
+import { message, productList, productDetails, filters } from './render.js';
 
 const app = document.querySelector('#app');
 let currentRequest = 0;
+let categories = [];
+let query = '';
+let category = '';
+let searchTimer;
+
+async function loadCatalog(preferCategory = false) {
+  const results = document.querySelector('#results');
+  if (!results) return;
+  const requestId = ++currentRequest;
+  results.innerHTML = message('Загрузка...');
+  try {
+    let products;
+    if (preferCategory && category) products = await getCategoryProducts(category);
+    else if (query.trim()) products = await searchProducts(query.trim());
+    else if (category) products = await getCategoryProducts(category);
+    else products = await getProducts();
+    if (requestId === currentRequest) {
+      results.innerHTML = productList(filterProducts(prepareProducts(products), query, category));
+    }
+  } catch {
+    if (requestId === currentRequest) results.innerHTML = message('Не удалось загрузить товары. Проверьте подключение к интернету.', true);
+  }
+}
 
 async function showPage() {
+  clearTimeout(searchTimer);
   const requestId = ++currentRequest;
   const hash = location.hash || '#catalog';
   app.innerHTML = message('Загрузка...');
@@ -19,7 +43,11 @@ async function showPage() {
         html = productDetails(prepareProduct(await getProduct(id)));
       }
     } else {
-      html = productList(prepareProducts(await getProducts()));
+      if (!categories.length) categories = await getCategories();
+      if (requestId !== currentRequest) return;
+      app.innerHTML = '<h2>Каталог</h2>' + filters(categories, query, category) + '<div id="results"></div>';
+      await loadCatalog();
+      return;
     }
     if (requestId === currentRequest) app.innerHTML = html;
   } catch (error) {
@@ -32,6 +60,20 @@ async function showPage() {
 app.addEventListener('click', event => {
   const card = event.target.closest('.card');
   if (card) location.hash = '#product/' + card.dataset.id;
+});
+
+app.addEventListener('input', event => {
+  if (event.target.id !== 'search') return;
+  query = event.target.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadCatalog(), 350);
+});
+
+app.addEventListener('change', event => {
+  if (event.target.id !== 'category') return;
+  category = event.target.value;
+  clearTimeout(searchTimer);
+  loadCatalog(true);
 });
 
 app.addEventListener('keydown', event => {
