@@ -27,6 +27,13 @@ main { padding-top: 24px; padding-bottom: 32px; }
 .card-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .favorite { font-size: 14px; }
 .favorite.active { background: #fff0bb; }
+.user { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.form { max-width: 520px; padding: 20px; background: #fff; border: 1px solid #ddd; border-radius: 7px; }
+.form label { margin-bottom: 16px; }
+.field-error { display: block; color: #a51b1b; font-size: 14px; margin-top: 5px; }
+textarea { min-height: 120px; resize: vertical; }
+.hint { color: #555; font-size: 14px; }
 .filters { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
 label { display: block; }
 input, select, textarea { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #aab4c0; border-radius: 5px; background: #fff; }

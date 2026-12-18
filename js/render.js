@@ -64,3 +64,36 @@ export function productDetails(product, back = '#catalog', favorites = []) {
     ${favoriteButton(product.id, favorites)}
   </section>`;
 }
+
+export function profile(user) {
+  if (!user) return '<a href="#login">Войти</a>';
+  const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || 'Пользователь';
+  return `<div class="user">
+    ${user.image ? `<img class="avatar" src="${escapeHtml(user.image)}" alt="Аватар">` : ''}
+    <span>${escapeHtml(name)}</span><button type="button" id="logout">Выйти</button>
+  </div>`;
+}
+
+export function loginForm(notice = '') {
+  return `<h2>Вход</h2><form id="login-form" class="form" novalidate>
+    ${notice ? message(notice) : ''}
+    <label>Логин<input name="username" autocomplete="username"></label>
+    <label>Пароль<input type="password" name="password" autocomplete="current-password"></label>
+    <p id="login-error" class="error" role="alert"></p>
+    <button type="submit">Войти</button>
+    <p class="hint">Тестовый аккаунт: emilys / emilyspass</p>
+  </form>`;
+}
+
+export function createForm() {
+  return `<h2>Добавить товар</h2><form id="create-form" class="form" novalidate>
+    <label>Название<input name="title" aria-describedby="title-error">
+      <span id="title-error" class="field-error"></span></label>
+    <label>Цена, $<input type="number" name="price" step="any" aria-describedby="price-error">
+      <span id="price-error" class="field-error"></span></label>
+    <label>Описание<textarea name="description" aria-describedby="description-error"></textarea>
+      <span id="description-error" class="field-error"></span></label>
+    <p id="create-error" class="error" role="alert"></p>
+    <button type="submit">Добавить</button>
+  </form>`;
+}

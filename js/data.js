@@ -27,3 +27,14 @@ export function filterProducts(products, query, category) {
     return matchesTitle && matchesCategory;
   });
 }
+
+export function validateProduct(values) {
+  const errors = {};
+  const title = values.title.trim();
+  const description = values.description.trim();
+  const price = Number(values.price);
+  if (title.length < 3 || title.length > 60) errors.title = 'Название должно содержать от 3 до 60 символов.';
+  if (!values.price.trim() || !Number.isFinite(price) || price <= 0) errors.price = 'Введите цену больше 0.';
+  if (description.length < 20) errors.description = 'В описании должно быть не меньше 20 символов.';
+  return errors;
+}

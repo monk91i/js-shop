@@ -32,3 +32,25 @@ export async function getCategoryProducts(category) {
   const data = await request('/products/category/' + encodeURIComponent(category) + '?limit=30');
   return data.products;
 }
+
+export function login(username, password) {
+  return request('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
+  });
+}
+
+export function getProfile(token) {
+  return request('/auth/me', {
+    headers: { Authorization: 'Bearer ' + token }
+  });
+}
+
+export function addProduct(product, token) {
+  return request('/products/add', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify(product)
+  });
+}

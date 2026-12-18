@@ -10,3 +10,16 @@ export function getFavoriteIds() {
 export function saveFavoriteIds(ids) {
   localStorage.setItem('shop-favorites', JSON.stringify(ids));
 }
+
+export function getToken() {
+  try {
+    return localStorage.getItem('shop-token') || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveToken(token) {
+  if (token) localStorage.setItem('shop-token', token);
+  else localStorage.removeItem('shop-token');
+}
